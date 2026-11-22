@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCBot — Türkçe komutlarla çalışan Minecraft botu</title>
+<meta name="description" content="MCBot: Türkçe komutlarla odun keser, maden kazar, demir ve elmas set yapar, kendine ev kurar. Windows ve Android için ücretsiz.">
+<meta property="og:title" content="MCBot — Minecraft'ta seninle çalışan bot">
+<meta property="og:description" content="Türkçe komutlarla çalışan, ücretsiz ve açık kaynaklı Minecraft botu. Windows ve Android.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --zemin: #171b23; --zemin2: #1c212b; --yuzey: #222833; --cizgi: #343c4a; --cizgi2: #2c3340;
+  --yazi: #eef2f7; --soluk: #c3ccd9; --soluk2: #a9b4c4; --altin: #e8ac2c; --altin2: #f5c75e; --mavi: #7aa3d4; --yesil: #8fd19e;
+  --piksel: 'Pixelify Sans', Inter, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--zemin); color: var(--yazi); font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+a { color: var(--altin); } a:hover { color: var(--altin2); }
+img.piksel { image-rendering: pixelated; }
+.kap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2 { font-family: var(--piksel); font-weight: 700; line-height: 1.08; letter-spacing: .5px; margin: 0; }
+h1 { font-size: clamp(40px, 6vw, 68px); }
+h2 { font-size: clamp(32px, 4vw, 44px); }
+h3 { margin: 0; font-size: 20px; font-weight: 600; }
+p { margin: 0; }
+.soluk { color: var(--soluk); } .soluk2 { color: var(--soluk2); }
+.bant { background: var(--zemin2); border-top: 1px solid var(--cizgi2); border-bottom: 1px solid var(--cizgi2); }
+section { padding: 88px 0; }
+.baslik { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin-bottom: 36px; }
+.baslik p { font-size: 18px; color: var(--soluk); }
+.kart { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+.izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.dugme { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px; border-radius: 8px; font: 600 17px Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.dugme.ana { background: var(--altin); color: var(--zemin); }
+.dugme.ana:hover { background: var(--altin2); color: var(--zemin); }
+.dugme.ikinci { background: var(--yuzey); color: var(--yazi); border-color: #3a4352; }
+.dugme.ikinci:hover { border-color: var(--altin); color: var(--yazi); }
+.dugme svg { flex-shrink: 0; }
+:focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
+
+/* üst menü */
+header { border-bottom: 1px solid var(--cizgi2); }
+nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--yazi); }
+.logo span { font-family: var(--piksel); font-weight: 700; font-size: 26px; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 16px; }
+.menu a:not(.dugme) { color: var(--soluk); text-decoration: none; }
+.menu a:not(.dugme):hover { color: var(--yazi); }
+.menu .dugme { min-height: 40px; padding: 8px 18px; font-size: 16px; }
+
+/* giriş */
+.giris { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 72px; padding-bottom: 88px; }
+.giris > div { flex: 1 1 min(440px, 100%); min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.rozet { align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--mavi); background: #1f2735; border: 1px solid #304058; padding: 6px 12px; border-radius: 999px; }
+.giris .alt { font-size: 20px; color: var(--soluk); max-width: 34em; }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 12px; }
+.surum-yazi { font-size: 14px; color: var(--soluk2); }
+
+/* sohbet */
+.sohbet { background: #0f1218; border: 1px solid var(--cizgi2); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.sohbet-ust { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1b2029; border-bottom: 1px solid var(--cizgi2); }
+.sohbet-ust b { font-family: var(--piksel); font-weight: 500; color: var(--soluk); }
+.sohbet-ust span { font-size: 13px; color: var(--yesil); }
+.satirlar { padding: 20px; min-height: 230px; display: flex; flex-direction: column; gap: 10px; font-family: var(--mono); font-size: 15px; line-height: 1.5; }
+.satirlar b { font-weight: 600; }
+.ornekler { display: flex; flex-wrap: wrap; gap: 8px; }
+.ornekler button { font: 15px var(--mono); padding: 10px 14px; min-height: 44px; border-radius: 8px; cursor: pointer; border: 1px solid #3a4352; background: var(--yuzey); color: var(--soluk); }
+.ornekler button[aria-pressed="true"] { border-color: var(--altin); background: #3a3020; color: #f5d488; }
+
+/* tablo */
+.tablo { overflow-x: auto; border: 1px solid var(--cizgi); border-radius: 12px; }
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 16px; }
+th { background: var(--yuzey); text-align: left; padding: 14px 20px; font-weight: 600; border-bottom: 1px solid var(--cizgi); }
+td { padding: 14px 20px; border-bottom: 1px solid var(--cizgi2); color: var(--soluk); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-family: var(--mono); color: var(--altin); white-space: nowrap; }
+
+.adim-no { font-family: var(--piksel); font-size: 40px; line-height: 1; color: var(--mavi); }
+.uyari { display: flex; gap: 14px; align-items: flex-start; padding: 20px 24px; background: #2a2418; border: 1px solid #5c4a22; border-radius: 12px; color: #eadfc6; font-size: 16px; margin-top: 28px; }
+
+/* indirme */
+.indir-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+.surum-rozet { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 15px; color: var(--yazi); background: var(--yuzey); border: 1px solid var(--cizgi); padding: 8px 14px; border-radius: 8px; }
+.surum-rozet i { width: 8px; height: 8px; border-radius: 50%; background: var(--yesil); display: inline-block; }
+.surum-rozet.bekliyor i { background: var(--soluk2); }
+.dosya-bilgi { font-family: var(--mono); font-size: 14px; color: var(--soluk2); }
+.indir-kart .dugme { align-self: flex-start; }
+
+/* sürüm notları */
+.notlar { font-size: 16px; color: var(--soluk); }
+.notlar h4, .notlar h5 { margin: 18px 0 6px; color: var(--yazi); font-size: 17px; }
+.notlar h4:first-child, .notlar h5:first-child { margin-top: 0; }
+.notlar ul { margin: 6px 0; padding-left: 22px; }
+.notlar li { margin: 3px 0; }
+.notlar p { margin: 8px 0; }
+.notlar code { font-family: var(--mono); font-size: 14px; background: #10141b; border: 1px solid var(--cizgi2); padding: 1px 6px; border-radius: 4px; color: var(--yazi); }
+.son-notlar { margin-bottom: 28px; }
+.son-notlar .kart { gap: 8px; }
+.eski { display: flex; flex-direction: column; gap: 12px; }
+details { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; }
+summary { list-style: none; cursor: pointer; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 44px; }
+summary::-webkit-details-marker { display: none; }
+summary .ok { width: 20px; height: 20px; transition: transform .15s; color: var(--soluk2); }
+details[open] summary .ok { transform: rotate(90deg); }
+summary b { font-family: var(--mono); font-size: 17px; }
+summary .tarih { color: var(--soluk2); font-size: 15px; }
+.detay { padding: 0 24px 22px 56px; display: flex; flex-direction: column; gap: 16px; }
+.detay .dugmeler .dugme { min-height: 44px; font-size: 15px; padding: 10px 16px; }
+.bos-not { color: var(--soluk2); font-style: italic; }
+
+/* geri sayım penceresi */
+dialog { border: 1px solid var(--cizgi); border-radius: 16px; background: var(--yuzey); color: var(--yazi); padding: 32px; width: min(440px, calc(100vw - 32px)); text-align: center; }
+dialog::backdrop { background: rgba(8, 10, 14, .72); }
+.sayac { position: relative; width: 120px; height: 120px; margin: 8px auto 20px; }
+.sayac svg { transform: rotate(-90deg); }
+.sayac span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--piksel); font-size: 52px; }
+dialog h3 { font-size: 22px; margin-bottom: 6px; }
+dialog .dosya-adi { font-family: var(--mono); font-size: 15px; color: var(--soluk); word-break: break-all; }
+dialog .dugmeler { justify-content: center; margin-top: 22px; }
+dialog .ipucu { margin-top: 18px; font-size: 14px; color: var(--soluk2); }
+
+footer { border-top: 1px solid var(--cizgi2); padding: 32px 0; font-size: 14px; color: var(--soluk2); }
+footer .kap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .sayac circle { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+<div class="kap">
+<nav aria-label="Ana menü">
+<a class="logo" href="#ust"><img class="piksel" src="icon.png" alt="" width="40" height="40"><span>MCBot</span></a>
+<div class="menu">
+<a href="#ozellikler">Özellikler</a>
+<a href="#komutlar">Komutlar</a>
+<a href="#notlar">Sürüm notları</a>
+<a class="dugme ana" href="#indir">İndir</a>
+</div>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="kap giris" id="ust">
+<div>
+<p class="rozet">Ücretsiz · Açık kaynak · Windows ve Android</p>
+<h1>Minecraft'ta seninle çalışan bot.</h1>
+<p class="alt">Sohbete Türkçe komut yaz: MCBot odun keser, maden kazar, demir ve elmas set yapar, kendine ev kurar. Sen oynarken o da çalışır.</p>
+<div class="dugmeler">
+<a class="dugme ana" href="#indir" data-indir="windows">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+Windows için indir</a>
+<a class="dugme ikinci" href="#indir" data-indir="android">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+Android APK</a>
+</div>
+<p class="surum-yazi"><span data-surum-metni>Son sürüm GitHub'dan alınıyor…</span> · Minecraft Java Edition 1.20–1.21</p>
+</div>
+
+<div>
+<div class="sohbet">
+<div class="sohbet-ust"><b>Oyun sohbeti</b><span>● MCBot oyunda</span></div>
+<div class="satirlar" id="satirlar" aria-live="polite"></div>
+</div>
+<div class="ornekler" id="ornekler" role="group" aria-label="Örnek komut seç"></div>
+<p class="soluk2" style="font-size:13px">Bir komuta dokun, botun cevabını gör. Mesajlar botun kendi cevaplarıdır.</p>
+</div>
+</div>
+
+<section id="ozellikler" class="bant">
+<div class="kap">
+<div class="baslik"><h2>Ne yapabilir?</h2><p>Komutları sadece sen (ve eklediğin sahipler) verebilirsin. Bot iş yaparken kendini korur, acıkınca yer.</p></div>
+<div class="izgara">
+<div class="kart"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l7-7"/><path d="M14 4c3 0 6 3 6 6"/><path d="M9 6c3-2 7-2 10 1"/><path d="M10 13l3-3"/></svg><h3>Kendi kendine gelişir</h3><p class="soluk">!gelis yaz: odun, taş, kömür, demir toplar; sonunda full demir zırh ve aletler. !gelis2 ile derine inip elmas set için çalışır.</p></div>
+<div class="kart"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg><h3>Kendine ev kurar</h3><p class="soluk">!ev ile taş ev, !ev koylu ile klasik köylü evi: taş taban, tahta duvar, cam pencere, çitli çatı. İçine masa, sandık, yatak ve meşale koyar.</p></div>
+<div class="kart"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/><path d="M12 4v16"/></svg><h3>Toplar ve üretir</h3><p class="soluk">!topla odun 32, !topla demir 10, !yap mesale 8. Masa gerekiyorsa kendisi koyar, işi bitince geri toplar.</p></div>
+<div class="kart"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg><h3>Seninle gezer</h3><p class="soluk">!gel, !takip, !git x y z. Eşya ister misin? !ver demir 10. Gece !uyu, ya da !uyu oto ile her gece kendisi yatar.</p></div>
+<div class="kart"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-5"/><path d="M8 21h8"/></svg><h3>Kontrol paneli</h3><p class="soluk">Botun canı, açlığı, envanteri, kuş bakışı harita ve kayıtlar canlı görünür. Yeni sürüm çıkınca panel haber verir.</p></div>
+<div class="kart"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>Telefonda da çalışır</h3><p class="soluk">Android uygulamasında Başlat'a bas; bilgisayar kapalıyken bile bot arka planda çalışır. Komutlar ve özellikler aynı.</p></div>
+</div>
+</div>
+</section>
+
+<section id="komutlar">
+<div class="kap">
+<div class="baslik"><h2>Komutlar Türkçe</h2><p>Türkçe harfle de yazabilirsin: !göm, !ev köylü, !yap taş kazma. Tam liste için oyunda !yardim yaz.</p></div>
+<div class="tablo">
+<table>
+<thead><tr><th scope="col">Komut</th><th scope="col">Ne yapar</th></tr></thead>
+<tbody>
+<tr><td>!gelis · !gelis2</td><td>Kendi kendine gelişir: demir set, sonra elmas set</td></tr>
+<tr><td>!topla odun 32</td><td>odun, taş, kömür, demir, bakır, altın, toprak, kum, çakıl toplar</td></tr>
+<tr><td>!yap mesale 8</td><td>Eşya üretir; gerekirse masa koyar</td></tr>
+<tr><td>!ev · !ev koylu</td><td>Taş ev ya da köylü evi kurar, malzemeyi kendisi toplar</td></tr>
+<tr><td>!gel · !takip · !git x y z</td><td>Yanına gelir, seni takip eder, koordinata gider</td></tr>
+<tr><td>!ver demir 10</td><td>Envanterinden sana eşya atar</td></tr>
+<tr><td>!sandik</td><td>Gereksiz eşyaları en yakın sandığa koyar</td></tr>
+<tr><td>!uyu · !uyu oto</td><td>Gece yatağa gider; oto açıkken her gece kendisi uyur</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="bant">
+<div class="kap">
+<div class="baslik"><h2>Üç adımda hazır</h2></div>
+<div class="izgara">
+<div class="kart"><span class="adim-no">1</span><h3>İndir ve kur</h3><p class="soluk">Aşağıdan Windows kurulum dosyasını ya da Android APK'sını indir.</p></div>
+<div class="kart"><span class="adim-no">2</span><h3>Sunucunu yaz</h3><p class="soluk">Sunucu adresini, bota vereceğin adı ve kendi oyundaki adını gir. Botu sadece sen yönetirsin.</p></div>
+<div class="kart"><span class="adim-no">3</span><h3>Komut ver</h3><p class="soluk">Oyuna gir, sohbete !gel yaz. Bot yanına gelir; gerisi senin hayal gücüne kalmış.</p></div>
+</div>
+<div class="uyari">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
+<p>Botu yalnızca bot kullanımına izin veren sunucularda kullan. Bazı ücretsiz sunucu siteleri, sunucuyu açık tutmak için bot bağlamayı yasaklar. Başkasının sunucusunda önce sahibinden izin al.</p>
+</div>
+</div>
+</section>
+
+<section id="indir">
+<div class="kap">
+<div class="indir-ust">
+<div class="baslik" style="margin:0"><h2>İndir</h2><p>Cihazını seç. Düğmeye basınca 5 saniye sonra en son sürüm doğrudan iner.</p></div>
+<p class="surum-rozet bekliyor" id="surum-rozet"><i aria-hidden="true"></i><span data-surum-metni>Son sürüm alınıyor…</span></p>
+</div>
+<div class="izgara">
+<div class="kart indir-kart">
+<h3>Windows</h3>
+<p class="soluk" style="font-size:16px">Kurulum dosyasını çalıştır. "Bilgisayarınız korundu" uyarısı çıkarsa <strong style="color:var(--yazi)">Ek bilgi → Yine de çalıştır</strong> de.</p>
+<p class="dosya-bilgi" id="bilgi-windows">MCBot-Kurulum.exe</p>
+<a class="dugme ana" href="https://github.com/voidtraveler966y/mcbot/releases/latest/download/MCBot-Kurulum.exe" data-indir="windows">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+Windows için indir</a>
+</div>
+<div class="kart indir-kart">
+<h3>Android</h3>
+<p class="soluk" style="font-size:16px">APK'yı telefonda aç. "Bilinmeyen kaynaklar" izni isterse dosyayı açtığın uygulamaya izin ver. Chrome'un "bu dosya zararlı olabilir" uyarısı bütün APK'larda çıkar; <strong style="color:var(--yazi)">Yine de indir</strong> de.</p>
+<p class="dosya-bilgi" id="bilgi-android">MCBot.apk</p>
+<a class="dugme ana" href="https://github.com/voidtraveler966y/mcbot/releases/latest/download/MCBot.apk" data-indir="android">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+Android için indir</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="notlar" class="bant">
+<div class="kap">
+<div class="baslik"><h2>Sürüm notları</h2><p>Her sürümde neyin değiştiği. Önceki sürümleri de buradan indirebilirsin.</p></div>
+<div class="son-notlar" id="son-notlar">
+<div class="kart"><p class="soluk2">Sürüm notları GitHub'dan alınıyor…</p></div>
+</div>
+<h3 style="margin-bottom:14px" id="eski-baslik" hidden>Önceki sürümler</h3>
+<div class="eski" id="eski"></div>
+</div>
+</section>
+
+<section style="text-align:center">
+<div class="kap" style="display:flex;flex-direction:column;align-items:center;gap:22px">
+<img class="piksel" src="icon.png" alt="MCBot simgesi" width="96" height="96">
+<h2>Sunucuna bir yardımcı ekle.</h2>
+<p class="soluk" style="font-size:19px;max-width:32em">MCBot ücretsiz ve açık kaynaklı. İndir, kur, ilk komutunu ver.</p>
+<div class="dugmeler" style="justify-content:center">
+<a class="dugme ana" href="#indir">MCBot'u indir</a>
+<a class="dugme ikinci" href="https://github.com/voidtraveler966y/mcbot">GitHub'da incele</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="kap">
+<p>VoidTraveler tarafından yapılmıştır · MIT lisansı · <a href="https://github.com/voidtraveler966y/mcbot">Kaynak kodu</a></p>
+<p style="max-width:46em">MCBot, Mojang veya Microsoft ile ilişkili değildir. Minecraft, Mojang AB'nin ticari markasıdır.</p>
+</div>
+</footer>
+
+<dialog id="pencere" aria-labelledby="pencere-baslik">
+<div class="sayac" aria-hidden="true">
+<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#343c4a" stroke-width="8"/><circle id="halka" cx="60" cy="60" r="52" fill="none" stroke="#e8ac2c" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+<span id="sayi">5</span>
+</div>
+<h3 id="pencere-baslik">İndirme 5 saniye içinde başlıyor</h3>
+<p class="dosya-adi" id="pencere-dosya"></p>
+<p class="gizli" id="pencere-canli" aria-live="polite"></p>
+<div class="dugmeler">
+<a class="dugme ana" id="hemen" href="#">Beklemeden indir</a>
+<button class="dugme ikinci" type="button" id="iptal">İptal</button>
+</div>
+<p class="ipucu" id="pencere-ipucu">Dosya GitHub'dan iniyor.</p>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  // ---------------------------------------------------------------- ayarlar
+  var DEPO = 'voidtraveler966y/mcbot';
+  var SAYAC_SN = 5;
+  var ONBELLEK_DK = 10; // GitHub'ın saatte 60 istek sınırına takılmamak için sonuç 10 dk saklanır
+  var YEDEK = {
+    windows: 'https://github.com/' + DEPO + '/releases/latest/download/MCBot-Kurulum.exe',
+    android: 'https://github.com/' + DEPO + '/releases/latest/download/MCBot.apk'
+  };
+
+  // ---------------------------------------------------------------- sohbet örneği
+  var SEN = ['VoidTraveler', '#7aa3d4'], BOT = ['MCBot', '#e8ac2c'];
+  var ORNEKLER = [
+    ['!ev köylü', [[SEN, '!ev köylü'], [BOT, 'Kendime köylü evi yapacağım. Önce malzemeye bakıyorum (biraz sürer).'], [BOT, 'Yatak için yün lazım, koyun arıyorum (makasım var, kırkacağım).'], [BOT, 'Taban tamam, duvarları örüyorum.']]],
+    ['!topla odun 32', [[SEN, '!topla odun 32'], [BOT, '32 kütük topluyorum.'], [BOT, 'Tamam, 32 kütük topladım.']]],
+    ['!gelis', [[SEN, '!gelis'], [BOT, '1/6 Odun topluyorum.'], [BOT, '2/6 Çalışma masası ve tahta kazma yapıyorum.'], [BOT, 'Bitti! Demir setimi giydim.']]],
+    ['!ver demir 10', [[SEN, '!ver demir 10'], [BOT, 'VoidTraveler, sana 10 demir külçe attım.']]]
+  ];
+  var satirlarEl = document.getElementById('satirlar');
+  var orneklerEl = document.getElementById('ornekler');
+  function ornekGoster(i) {
+    satirlarEl.textContent = '';
+    ORNEKLER[i][1].forEach(function (s) {
+      var p = document.createElement('p');
+      var b = document.createElement('b');
+      b.style.color = s[0][1];
+      b.textContent = '<' + s[0][0] + '> ';
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(s[1]));
+      satirlarEl.appendChild(p);
+    });
+    Array.prototype.forEach.call(orneklerEl.children, function (d, k) { d.setAttribute('aria-pressed', String(k === i)); });
+  }
+  ORNEKLER.forEach(function (o, i) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.textContent = o[0];
+    d.addEventListener('click', function () { ornekGoster(i); });
+    orneklerEl.appendChild(d);
+  });
+  ornekGoster(0);
+
+  // ---------------------------------------------------------------- yardımcılar
+  function kacir(m) {
+    return String(m).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function tarihYaz(iso) {
+    try { return new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; }
+  }
+  function boyutYaz(b) {
+    if (!b) return '';
+    return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b / 1024) + ' KB';
+  }
+  function guvenliLink(u) {
+    return /^https:\/\//i.test(u) ? u : '#';
+  }
+  // Sürüm notları için küçük Markdown çevirici (başlık, liste, kalın, eğik, kod, link). HTML önce kaçırılır.
+  function satirIci(m) {
+    m = kacir(m);
+    m = m.replace(/`([^`]+)`/g, '<code>$1</code>');
+    m = m.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    m = m.replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    m = m.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, y, u) {
+      return '<a href="' + guvenliLink(u.replace(/&amp;/g, '&')) + '" rel="noopener">' + y + '</a>';
+    });
+    m = m.replace(/(^|\s)(https:\/\/[^\s<]+)/g, '$1<a href="$2" rel="noopener">$2</a>');
+    return m;
+  }
+  function markdown(metin) {
+    if (!metin || !metin.trim()) return '<p class="bos-not">Bu sürüm için not yazılmamış.</p>';
+    var satirlar = metin.replace(/\r/g, '').split('\n');
+    var cikti = [], liste = false, paragraf = [];
+    function paragrafBitir() { if (paragraf.length) { cikti.push('<p>' + satirIci(paragraf.join(' ')) + '</p>'); paragraf = []; } }
+    function listeBitir() { if (liste) { cikti.push('</ul>'); liste = false; } }
+    satirlar.forEach(function (s) {
+      var t = s.trim();
+      var baslik = t.match(/^(#{1,6})\s+(.*)$/);
+      var madde = t.match(/^[-*+]\s+(.*)$/) || t.match(/^\d+[.)]\s+(.*)$/);
+      if (!t) { paragrafBitir(); listeBitir(); return; }
+      if (baslik) { paragrafBitir(); listeBitir(); cikti.push((baslik[1].length <= 2 ? '<h4>' : '<h5>') + satirIci(baslik[2]) + (baslik[1].length <= 2 ? '</h4>' : '</h5>')); return; }
+      if (madde) { paragrafBitir(); if (!liste) { cikti.push('<ul>'); liste = true; } cikti.push('<li>' + satirIci(madde[1]) + '</li>'); return; }
+      listeBitir(); paragraf.push(t);
+    });
+    paragrafBitir(); listeBitir();
+    return cikti.join('');
+  }
+
+  // Sürümdeki dosyalar: önce sürüm numaralı asıl dosya, yoksa herhangi bir .exe / .apk
+  function dosyaBul(surum, tur) {
+    var d = (surum.assets || []).filter(function (a) { return tur === 'windows' ? /\.exe$/i.test(a.name) : /\.apk$/i.test(a.name); });
+    if (!d.length) return null;
+    var asil = d.filter(function (a) { return /\d+\.\d+/.test(a.name); })[0];
+    return asil || d[0];
+  }
+
+  // ---------------------------------------------------------------- geri sayım ve indirme
+  var pencere = document.getElementById('pencere');
+  var sayiEl = document.getElementById('sayi'), halka = document.getElementById('halka');
+  var hemenEl = document.getElementById('hemen'), canliEl = document.getElementById('pencere-canli');
+  var zamanlayici = null, adres = '', CEVRE = 326.7;
+  function indir() {
+    temizle();
+    canliEl.textContent = 'İndirme başladı.';
+    document.getElementById('pencere-baslik').textContent = 'İndirme başladı';
+    document.getElementById('pencere-ipucu').textContent = 'İnmediyse "Beklemeden indir"e bas. Bu pencereyi kapatabilirsin.';
+    sayiEl.textContent = '✓';
+    halka.style.strokeDashoffset = CEVRE;
+    window.location.href = adres;
+  }
+  function temizle() { if (zamanlayici) { clearInterval(zamanlayici); zamanlayici = null; } }
+  function baslat(url, dosyaAdi) {
+    adres = url;
+    var kalan = SAYAC_SN, baslangic = Date.now();
+    hemenEl.href = url;
+    document.getElementById('pencere-dosya').textContent = dosyaAdi;
+    document.getElementById('pencere-baslik').textContent = 'İndirme ' + SAYAC_SN + ' saniye içinde başlıyor';
+    document.getElementById('pencere-ipucu').textContent = 'Dosya GitHub’dan iniyor.';
+    sayiEl.textContent = String(kalan);
+    halka.style.transition = 'none';
+    halka.style.strokeDashoffset = '0';
+    if (typeof pencere.showModal === 'function') pencere.showModal(); else pencere.setAttribute('open', '');
+    canliEl.textContent = 'İndirme ' + kalan + ' saniye içinde başlıyor.';
+    temizle();
+    zamanlayici = setInterval(function () {
+      var gecen = (Date.now() - baslangic) / 1000;
+      halka.style.strokeDashoffset = String(CEVRE * Math.min(1, gecen / SAYAC_SN));
+      var yeni = Math.max(0, Math.ceil(SAYAC_SN - gecen));
+      if (yeni !== kalan) { kalan = yeni; sayiEl.textContent = String(kalan); }
+      if (gecen >= SAYAC_SN) indir();
+    }, 50);
+  }
+  function kapat() { temizle(); if (pencere.open) pencere.close(); }
+  document.getElementById('iptal').addEventListener('click', kapat);
+  pencere.addEventListener('close', temizle);
+  pencere.addEventListener('cancel', temizle);
+  hemenEl.addEventListener('click', function (e) { e.preventDefault(); indir(); });
+
+  // Sayfadaki tüm "indir" düğmeleri: o an bilinen en son dosya (ya da yedek link)
+  var guncel = { windows: { url: YEDEK.windows, ad: 'MCBot-Kurulum.exe' }, android: { url: YEDEK.android, ad: 'MCBot.apk' } };
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest && e.target.closest('[data-indir]');
+    if (!d) return;
+    e.preventDefault();
+    var tur = d.getAttribute('data-indir');
+    var url = d.getAttribute('data-url') || guncel[tur].url;
+    var ad = d.getAttribute('data-ad') || guncel[tur].ad;
+    baslat(url, ad);
+  });
+
+  // ---------------------------------------------------------------- GitHub'dan sürümler
+  function surumleriGoster(liste) {
+    var surumler = liste.filter(function (r) { return !r.draft; });
+    var son = surumler.filter(function (r) { return !r.prerelease; })[0] || surumler[0];
+    if (!son) { hataGoster('GitHub’da henüz yayınlanmış sürüm yok.'); return; }
+    var ad = son.tag_name || son.name;
+
+    // sürüm yazıları
+    Array.prototype.forEach.call(document.querySelectorAll('[data-surum-metni]'), function (el) {
+      el.textContent = 'Son sürüm ' + ad + ' · ' + tarihYaz(son.published_at);
+    });
+    document.getElementById('surum-rozet').classList.remove('bekliyor');
+
+    // indirme düğmeleri
+    ['windows', 'android'].forEach(function (tur) {
+      var f = dosyaBul(son, tur);
+      var bilgi = document.getElementById('bilgi-' + tur);
+      if (f) {
+        guncel[tur] = { url: f.browser_download_url, ad: f.name };
+        bilgi.textContent = f.name + (f.size ? ' · ' + boyutYaz(f.size) : '');
+      } else {
+        bilgi.textContent = ad + ' sürümünde bu dosya yok; en son bulunan dosya inecek.';
+      }
+    });
+
+    // son sürümün notları
+    document.getElementById('son-notlar').innerHTML =
+      '<div class="kart"><p style="display:flex;flex-wrap:wrap;gap:12px;align-items:baseline"><b style="font-family:var(--mono);font-size:20px">' + kacir(ad) + '</b>' +
+      '<span class="soluk2">' + kacir(tarihYaz(son.published_at)) + ' · son sürüm</span></p>' +
+      (son.name && son.name !== ad ? '<h3>' + kacir(son.name) + '</h3>' : '') +
+      '<div class="notlar">' + markdown(son.body) + '</div></div>';
+
+    // önceki sürümler
+    var eskiler = surumler.filter(function (r) { return r !== son; });
+    var kutu = document.getElementById('eski');
+    kutu.innerHTML = eskiler.map(function (r) {
+      var rad = r.tag_name || r.name;
+      var dugmeler = ['windows', 'android'].map(function (tur) {
+        var f = dosyaBul(r, tur);
+        if (!f) return '';
+        return '<a class="dugme ikinci" href="' + kacir(f.browser_download_url) + '" data-indir="' + tur + '" data-url="' + kacir(f.browser_download_url) + '" data-ad="' + kacir(f.name) + '">' +
+          (tur === 'windows' ? 'Windows' : 'Android') + ' · ' + kacir(f.name) + (f.size ? ' (' + boyutYaz(f.size) + ')' : '') + '</a>';
+      }).join('');
+      return '<details><summary><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' +
+        '<b>' + kacir(rad) + '</b><span class="tarih">' + kacir(tarihYaz(r.published_at)) + (r.prerelease ? ' · deneme sürümü' : '') + '</span></summary>' +
+        '<div class="detay"><div class="notlar">' + markdown(r.body) + '</div>' +
+        (dugmeler ? '<div class="dugmeler">' + dugmeler + '</div>' : '<p class="bos-not">Bu sürümde indirilecek dosya yok.</p>') +
+        '<p style="font-size:14px"><a href="' + kacir(guvenliLink(r.html_url)) + '" rel="noopener">GitHub’da görüntüle</a></p></div></details>';
+    }).join('');
+    document.getElementById('eski-baslik').hidden = !eskiler.length;
+  }
+
+  function hataGoster(neden) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-surum-metni]'), function (el) { el.textContent = 'En son sürüm'; });
+    document.getElementById('son-notlar').innerHTML =
+      '<div class="kart"><p class="soluk">' + kacir(neden) + ' İndirme düğmeleri yine en son sürümü indirir. Sürüm notları ve önceki sürümler için ' +
+      '<a href="https://github.com/' + DEPO + '/releases" rel="noopener">GitHub’daki sürümler sayfasına</a> bakabilirsin.</p></div>';
+  }
+
+  function onbellekOku() {
+    try {
+      var k = JSON.parse(localStorage.getItem('mcbot-surumler') || 'null');
+      if (k && Date.now() - k.zaman < ONBELLEK_DK * 60000) return k.veri;
+    } catch (e) { /* tarayıcı saklamaya izin vermiyorsa önemli değil */ }
+    return null;
+  }
+  function onbellekYaz(veri) {
+    try { localStorage.setItem('mcbot-surumler', JSON.stringify({ zaman: Date.now(), veri: veri })); } catch (e) { /* önemli değil */ }
+  }
+
+  var kayitli = onbellekOku();
+  if (kayitli) {
+    surumleriGoster(kayitli);
+  } else {
+    fetch('https://api.github.com/repos/' + DEPO + '/releases?per_page=30', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (c) {
+        if (!c.ok) throw new Error(c.status === 403 || c.status === 429 ? 'GitHub şu an çok fazla istek aldı.' : 'GitHub’a ulaşılamadı.');
+        return c.json();
+      })
+      .then(function (veri) {
+        // sadece gereken alanları sakla
+        var sade = veri.map(function (r) {
+          return { tag_name: r.tag_name, name: r.name, body: r.body, draft: r.draft, prerelease: r.prerelease, published_at: r.published_at, html_url: r.html_url,
+            assets: (r.assets || []).map(function (a) { return { name: a.name, size: a.size, browser_download_url: a.browser_download_url }; }) };
+        });
+        onbellekYaz(sade);
+        surumleriGoster(sade);
+      })
+      .catch(function (e) { hataGoster(e && e.message && /GitHub/.test(e.message) ? e.message : 'GitHub’a ulaşılamadı.'); });
+  }
+})();
+</script>
+</body>
+</html>
