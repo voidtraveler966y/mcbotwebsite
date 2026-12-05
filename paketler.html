@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCBot — Paketler: Lite, Pro, Ultra</title>
+<meta name="description" content="MCBot paketleri: ücretsiz Lite, şematik inşa ve PvP için Pro, tam güç için Ultra. Windows ve Android.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --zemin: #171b23; --zemin2: #1c212b; --yuzey: #222833; --cizgi: #343c4a; --cizgi2: #2c3340;
+  --yazi: #eef2f7; --soluk: #c3ccd9; --soluk2: #a9b4c4; --altin: #e8ac2c; --altin2: #f5c75e; --mavi: #7aa3d4; --yesil: #8fd19e;
+  --piksel: 'Pixelify Sans', Inter, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--zemin); color: var(--yazi); font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+a { color: var(--altin); } a:hover { color: var(--altin2); }
+img.piksel { image-rendering: pixelated; }
+.kap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2 { font-family: var(--piksel); font-weight: 700; line-height: 1.08; letter-spacing: .5px; margin: 0; }
+h1 { font-size: clamp(36px, 5.5vw, 60px); }
+h2 { font-size: clamp(30px, 4vw, 42px); }
+h3 { margin: 0; font-size: 20px; font-weight: 600; }
+p { margin: 0; }
+.soluk { color: var(--soluk); } .soluk2 { color: var(--soluk2); }
+.bant { background: var(--zemin2); border-top: 1px solid var(--cizgi2); border-bottom: 1px solid var(--cizgi2); }
+section { padding: 80px 0; }
+.baslik { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin-bottom: 36px; }
+.baslik p { font-size: 18px; color: var(--soluk); }
+.dugme { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px; border-radius: 8px; font: 600 17px Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.dugme.ana { background: var(--altin); color: var(--zemin); }
+.dugme.ana:hover { background: var(--altin2); color: var(--zemin); }
+.dugme.ikinci { background: var(--yuzey); color: var(--yazi); border-color: #3a4352; }
+.dugme.ikinci:hover { border-color: var(--altin); color: var(--yazi); }
+:focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
+
+/* üst menü */
+header { border-bottom: 1px solid var(--cizgi2); }
+nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--yazi); }
+.logo span { font-family: var(--piksel); font-weight: 700; font-size: 26px; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 16px; }
+.menu a:not(.dugme) { color: var(--soluk); text-decoration: none; }
+.menu a:not(.dugme):hover, .menu a[aria-current] { color: var(--yazi); }
+.menu .dugme { min-height: 40px; padding: 8px 18px; font-size: 16px; }
+
+/* giriş */
+.giris { padding: 72px 0 24px; display: flex; flex-direction: column; gap: 20px; max-width: 760px; }
+.rozet { align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--altin2); background: #2a2418; border: 1px solid #5c4a22; padding: 6px 12px; border-radius: 999px; }
+.giris .alt { font-size: 20px; color: var(--soluk); }
+
+/* paket kartları */
+.paketler { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding: 40px 0 80px; align-items: stretch; }
+.paket { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 18px; position: relative; }
+.paket.pro { border-color: var(--altin); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.paket.ultra { border-color: var(--mavi); }
+.etiket { position: absolute; top: -13px; left: 24px; font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+.paket.pro .etiket { background: var(--altin); color: var(--zemin); }
+.paket.ultra .etiket { background: var(--mavi); color: var(--zemin); }
+.paket-ad { font-family: var(--piksel); font-size: 34px; font-weight: 700; line-height: 1; }
+.paket-ozet { color: var(--soluk); font-size: 16px; }
+.fiyat { border-top: 1px solid var(--cizgi2); border-bottom: 1px solid var(--cizgi2); padding: 16px 0; }
+.fiyat b { font-family: var(--piksel); font-size: 44px; line-height: 1; }
+.fiyat .donem { color: var(--soluk2); font-size: 16px; margin-left: 4px; }
+.fiyat .not { display: block; margin-top: 6px; font-size: 14px; color: var(--altin2); }
+.fiyat .not.gri { color: var(--soluk2); }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; font-size: 16px; color: var(--soluk); }
+.liste li { display: flex; gap: 10px; align-items: flex-start; }
+.liste li::before { content: "✓"; color: var(--yesil); font-weight: 700; flex-shrink: 0; }
+.liste li.dahil { color: var(--yazi); font-weight: 600; }
+.liste li.dahil::before { content: "★"; color: var(--altin); }
+.liste strong { color: var(--yazi); font-weight: 600; }
+.yakinda { display: inline-block; font-size: 12px; font-weight: 700; color: var(--mavi); background: #1f2735; border: 1px solid #304058; padding: 0 8px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.paket .dugme { width: 100%; }
+.dugme.kapali { background: var(--zemin2); color: var(--soluk2); border-color: var(--cizgi); cursor: not-allowed; }
+
+/* tablo */
+.tablo { overflow-x: auto; border: 1px solid var(--cizgi); border-radius: 12px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 16px; }
+th { background: var(--yuzey); text-align: left; padding: 14px 20px; font-weight: 600; border-bottom: 1px solid var(--cizgi); }
+td { padding: 14px 20px; border-bottom: 1px solid var(--cizgi2); color: var(--soluk); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--yazi); font-weight: 600; white-space: nowrap; }
+td.yok { color: var(--soluk2); }
+td code, .liste code { font-family: var(--mono); font-size: 14px; color: var(--altin); }
+
+.uyari { display: flex; gap: 14px; align-items: flex-start; padding: 20px 24px; background: #2a2418; border: 1px solid #5c4a22; border-radius: 12px; color: #eadfc6; font-size: 16px; margin-top: 28px; }
+
+/* SSS */
+.sss { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+details { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 12px; }
+summary { list-style: none; cursor: pointer; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--mono); font-size: 20px; color: var(--altin); }
+details[open] summary::after { content: "−"; }
+details p { padding: 0 24px 20px; color: var(--soluk); font-size: 16px; }
+
+footer { border-top: 1px solid var(--cizgi2); padding: 32px 0; font-size: 14px; color: var(--soluk2); }
+footer .kap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+@media (max-width: 560px) { .menu { gap: 14px; font-size: 15px; } section { padding: 56px 0; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+<div class="kap">
+<nav aria-label="Ana menü">
+<a class="logo" href="index.html"><img class="piksel" src="icon.png" alt="" width="40" height="40"><span>MCBot</span></a>
+<div class="menu">
+<a href="index.html#ozellikler">Özellikler</a>
+<a href="paketler.html" aria-current="page">Paketler</a>
+<a href="#sss">SSS</a>
+<a class="dugme ana" href="index.html#indir">İndir</a>
+</div>
+</nav>
+</div>
+</header>
+
+<main>
+<div class="kap giris">
+<p class="rozet">Henüz satışta değil · Kurucu fiyatı ilk 20 alıcıya</p>
+<h1>Botuna daha fazla güç ver.</h1>
+<p class="alt">Lite her zaman ücretsiz. Şematikten bina diktirmek, kopyalarına her işi yaptırmak ve PvP için Pro ya da Ultra'ya geç.</p>
+</div>
+
+<div class="kap paketler" id="paketler">
+
+<!-- LITE -->
+<div class="paket">
+<div class="paket-ad">Lite</div>
+<p class="paket-ozet">Bugünkü MCBot. Günlük işleri kolaylaştırmak ve botu tanımak için.</p>
+<p class="fiyat"><b>0 TL</b><span class="donem">/ her zaman</span><span class="not gri">Ücretsiz</span></p>
+<ul class="liste">
+<li><span><code>!gelis</code>, <code>!topla</code>, <code>!yap</code>, <code>!balik</code> ve tüm temel komutlar</span></li>
+<li><span>Taş ev ve köylü evi (<code>!ev</code>, <code>!ev koylu</code>), <code>!eve git</code></span></li>
+<li><span>Koruma (<code>!koru</code>) ve eşyaları geri toplama (<code>!esyalarim</code>)</span></li>
+<li><span>Kayıtlı noktalar, kısa komutlar, otomatik /login</span></li>
+<li><span><strong>5 kopya bot</strong> (yalnızca <code>!gom</code> komutuna uyar)</span></li>
+<li><span>Kontrol paneli: harita, komut düğmeleri, bildirimler</span></li>
+<li><span>Windows ve Android</span></li>
+</ul>
+<a class="dugme ikinci" href="index.html#indir">Ücretsiz indir</a>
+</div>
+
+<!-- PRO -->
+<div class="paket pro">
+<span class="etiket">Önerilen</span>
+<div class="paket-ad">Pro</div>
+<p class="paket-ozet">İşini gören bot: şematikten inşa eder, kopyaları her komuta uyar.</p>
+<p class="fiyat"><b>79 TL</b><span class="donem">/ 30 gün</span><span class="not">Kurucu fiyatı · sonra 99 TL olacak</span></p>
+<ul class="liste">
+<li class="dahil"><span>Lite'taki her şey</span></li>
+<li><span><strong>3 tam komutlu kopya bot</strong> (her komuta uyar)</span></li>
+<li><span><strong>Şematik inşa</strong> (30×30×30 bloğa kadar)</span></li>
+<li><span><strong>PvP 1. aşama:</strong> kalkan, balta, yay, totem, iyileşme</span></li>
+<li><span>Panelde resimli envanter</span></li>
+<li><span>1 bilgisayar + 1 Android telefon</span></li>
+</ul>
+<!-- Satış açılınca: <a class="dugme ana" href="SATIS-LINKI-PRO" target="_blank" rel="noopener">Pro'yu satın al</a> -->
+<span class="dugme kapali" aria-disabled="true">Henüz satışta değil</span>
+</div>
+
+<!-- ULTRA -->
+<div class="paket ultra">
+<span class="etiket">Tam güç</span>
+<div class="paket-ad">Ultra</div>
+<p class="paket-ozet">İnşa eden ve dövüşen bot: büyük yapılar, redstone ve gelişmiş PvP.</p>
+<p class="fiyat"><b>149 TL</b><span class="donem">/ 30 gün</span><span class="not">Kurucu fiyatı · sonra 199 TL olacak</span></p>
+<ul class="liste">
+<li class="dahil"><span>Pro'daki her şey</span></li>
+<li><span><strong>5 tam komutlu kopya bot</strong></span></li>
+<li><span><strong>Sınırsız boyutta şematik</strong> + Litematica dosyaları</span></li>
+<li><span><strong>Blok yönü öğrenme:</strong> redstone düzenekleri kurabilir</span></li>
+<li><span>Otomatik farmlar (karpuz, kabak) <span class="yakinda">Yakında</span></span></li>
+<li><span><strong>PvP 2. ve 3. aşama:</strong> ender incisi, kova/blok, kristal <span class="yakinda">Yakında</span></span></li>
+<li><span>Yeni özelliklere erken erişim</span></li>
+<li><span>1 bilgisayar + 1 Android telefon</span></li>
+</ul>
+<!-- Satış açılınca: <a class="dugme ana" href="SATIS-LINKI-ULTRA" target="_blank" rel="noopener">Ultra'yı satın al</a> -->
+<span class="dugme kapali" aria-disabled="true">Henüz satışta değil</span>
+</div>
+
+</div>
+
+<section class="bant" id="karsilastirma">
+<div class="kap">
+<div class="baslik"><h2>Karşılaştır</h2><p>Bugün ücretsiz olan her şey Lite'ta ücretsiz kalır. "Yakında" yazan özellikler çıktığı gün Ultra'da kendiliğinden açılır.</p></div>
+<div class="tablo">
+<table>
+<thead><tr><th scope="col">Özellik</th><th scope="col">Lite</th><th scope="col">Pro</th><th scope="col">Ultra</th></tr></thead>
+<tbody>
+<tr><td>Temel komutlar</td><td>Tümü</td><td>Tümü</td><td>Tümü</td></tr>
+<tr><td>Evler, koruma, noktalar</td><td>Var</td><td>Var</td><td>Var</td></tr>
+<tr><td>Kopya bot</td><td>5 (yalnızca <code>!gom</code>)</td><td>+ 3 tam komutlu</td><td>+ 5 tam komutlu</td></tr>
+<tr><td>Kontrol paneli</td><td>Harita, düğmeler, bildirimler</td><td>+ Resimli envanter</td><td>+ Resimli envanter</td></tr>
+<tr><td>Şematik inşa</td><td class="yok">—</td><td>30×30×30'a kadar</td><td>Sınırsız + Litematica</td></tr>
+<tr><td>Blok yönü / redstone</td><td class="yok">—</td><td class="yok">—</td><td>Var · farmlar yakında</td></tr>
+<tr><td>PvP</td><td class="yok">—</td><td>1. aşama</td><td>1. aşama · 2–3. aşama yakında</td></tr>
+<tr><td>Yeni özellikler</td><td>Sonradan</td><td>Hemen</td><td>Hemen + erken erişim</td></tr>
+<tr><td>Cihaz</td><td>Sınırsız</td><td>1 PC + 1 Android</td><td>1 PC + 1 Android</td></tr>
+<tr><td>Fiyat</td><td>Ücretsiz</td><td>79 TL / 30 gün</td><td>149 TL / 30 gün</td></tr>
+</tbody>
+</table>
+</div>
+<div class="uyari">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8ac2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
+<p>MCBot'u ve kopya botları yalnızca bot kullanımına izin veren sunucularda ya da kendi sunucunda kullan. Başkasının sunucusunda önce sahibinden izin al.</p>
+</div>
+</div>
+</section>
+
+<section id="sss">
+<div class="kap">
+<div class="baslik"><h2>Sık sorulanlar</h2></div>
+<div class="sss">
+<details><summary>Pro ve Ultra ne zaman satışa çıkacak?</summary><p>Satış tarihi henüz belli değil. Satış başladığında YouTube kanalında ve bu sayfada duyurulacak. O zamana kadar Lite ücretsiz olarak kullanılabilir.</p></details>
+<details><summary>Ödedikten sonra ne olur?</summary><p>Ödemeyi tamamladığında 30 günlük lisans anahtarın e-postana gönderilir. MCBot panelinde anahtarı girdiğin anda paketin açılır.</p></details>
+<details><summary>Abonelik kendiliğinden yenilenir mi?</summary><p>Hayır. Her satın alma 30 gün geçerlidir ve kartından tekrar para çekilmez. Süre bitince bot Lite olarak çalışmaya devam eder; istersen yeniden alırsın.</p></details>
+<details><summary>Nasıl ödeme yapabilirim?</summary><p>Satış açıldığında ödeme yöntemleri burada duyurulacak.</p></details>
+<details><summary>Hem bilgisayarda hem telefonda kullanabilir miyim?</summary><p>Evet. Her anahtar 1 bilgisayar ve 1 Android telefonda çalışır. Cihaz değiştirirsen ayda bir kez eşleştirmeyi sıfırlayabilirsin.</p></details>
+<details><summary>İnternet ya da lisans sunucusu giderse bot durur mu?</summary><p>Hayır. Bot açılırken lisansı kontrol eder; bağlantı kısa süre kesilirse 2–3 gün boyunca çalışmaya devam eder.</p></details>
+<details><summary>"Yakında" yazan özellikler ne zaman gelir?</summary><p>MCBot her hafta güncelleniyor. Bu özellikler hazır olduğunda Ultra sahiplerinde ek ücret olmadan kendiliğinden açılır. Duyurular YouTube kanalında yapılır.</p></details>
+<details><summary>Kurucu fiyatı ne kadar sürer?</summary><p>İlk 20 alıcı için geçerlidir. Sonra fiyatlar Pro 99 TL, Ultra 199 TL olur. Kurucu fiyatıyla alanlar, yenilemelerde de aynı fiyattan almaya devam eder.</p></details>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="kap">
+<p>VoidTraveler tarafından yapılmıştır · <a href="https://www.youtube.com/channel/UCyG9TcM2PSanWp-N8QBSo_w">YouTube</a></p>
+<p style="max-width:46em">MCBot, Mojang veya Microsoft ile ilişkili değildir. Minecraft, Mojang AB'nin ticari markasıdır.</p>
+</div>
+</footer>
+
+</body>
+</html>
